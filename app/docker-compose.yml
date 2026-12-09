@@ -1,0 +1,21 @@
+# Local development services. `make db` starts Postgres on localhost:5434.
+name: liu
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: liu
+      POSTGRES_PASSWORD: liu
+      POSTGRES_DB: liu
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U liu"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
