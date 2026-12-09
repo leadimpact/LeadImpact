@@ -19,7 +19,8 @@ async def test_lists_every_major_at_every_level(client: httpx.AsyncClient) -> No
     assert len(programmes) == 50  # Theology at 6 levels + 11 majors at 4
     published = [p for p in programmes if p["curriculum_published"]]
     assert [(p["slug"], p["code"], p["college_slug"]) for p in published] == [
-        ("chaplaincy-bachelor", "BCPC", "counseling")
+        ("chaplaincy-bachelor", "BCPC", "counseling"),
+        ("christian-leadership-bachelor", "BCL", "leadership"),
     ]
 
 
@@ -51,6 +52,21 @@ async def test_bcpc_curriculum_by_year_and_semester(client: httpx.AsyncClient) -
 
     by_slug = await client.get("/v1/public/programmes/chaplaincy-bachelor")
     assert by_slug.json() == body
+
+
+async def test_bcl_curriculum_shares_year_1_courses_with_bcpc(client: httpx.AsyncClient) -> None:
+    body = (await client.get("/v1/public/programmes/bcl")).json()
+    assert body["award_title"] == "Bachelor of Christian Leadership"
+    assert (body["course_count"], body["curriculum_credits"], body["total_credits"]) == (39, 120, 120)
+    year4 = body["years"][3]
+    assert year4["theme"] == "Leadership Mastery, Legacy and Generational Influence"
+    assert [(s["credits"], len(s["courses"])) for s in year4["semesters"]] == [(15, 5), (15, 4)]
+    assert year4["semesters"][1]["courses"][-1]["code"] == "RES 422"
+    assert year4["semesters"][1]["courses"][-1]["credits"] == 6
+
+    shared = (await client.get("/v1/public/courses/bib-111")).json()
+    assert shared["description"].startswith("The historical, theological, prophetic")
+    assert [p["programme_code"] for p in shared["programmes"]] == ["BCPC", "BCL"]
 
 
 async def test_programme_without_curriculum_has_no_years(client: httpx.AsyncClient) -> None:
@@ -95,4 +111,5 @@ async def test_reseeding_changes_nothing(session: AsyncSession) -> None:
 
     before = await counts()
     await seed(session)
-    assert await counts() == before == (50, 40, 40)
+    # 40 BCPC + 39 BCL courses, five of them shared.
+    assert await counts() == before == (50, 74, 79)

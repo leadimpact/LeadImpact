@@ -12,6 +12,7 @@ export const SITE_PAGES = [
   "/programs",
   "/programs/theology",
   "/programs/chaplaincy",
+  "/programs/christian-leadership",
   "/programs/christian-education",
   "/academics/academic-affairs",
   "/academics/faculty",

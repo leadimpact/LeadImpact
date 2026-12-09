@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, MessageCircle } from "lucide-react";
@@ -8,25 +8,34 @@ import { LEVELS, type LevelId } from "@/content/programs";
 import { TUITION } from "@/content/colleges";
 import { APP_LINKS } from "@/content/site";
 import { WhatsAppLink } from "@/components/site/WhatsAppLink";
+import { curriculumCourses, sumCredits, type Curriculum } from "@/content/curricula";
+import { useProgramLevel } from "./ProgramLevel";
 
 interface Props {
   programSlug: string;
   programName: string;
   levels: LevelId[];
+  /** Published curricula: their real course and credit counts replace the design defaults. */
+  curricula?: Partial<Record<LevelId, Curriculum>>;
   /** "card" = desktop white card in the hero (S13); "plain" = phone layout (SM3). */
   variant: "card" | "plain";
 }
 
-const detail = (id: LevelId, short: boolean) => {
-  const l = LEVELS[id];
-  if (!l.courses) return l.duration;
-  if (short || !l.credits) return `${l.courses} courses`;
-  return `${l.courses} courses · ${l.credits} credits`;
+const detail = (id: LevelId, short: boolean, curriculum?: Curriculum) => {
+  const all = curriculum && curriculumCourses(curriculum);
+  const courses = all ? all.length : LEVELS[id].courses;
+  const credits = all ? sumCredits(all) : LEVELS[id].credits;
+  if (!courses) return LEVELS[id].duration;
+  if (short || !credits) return `${courses} courses`;
+  return `${courses} courses · ${credits} credits`;
 };
 
-/** S13/SM3 "Choose a level" — the chosen level is carried into the application link. */
-export function LevelPicker({ programSlug, programName, levels, variant }: Props) {
-  const [level, setLevel] = useState<LevelId>(levels.includes("bachelor") ? "bachelor" : levels[0]);
+/**
+ * S13/SM3 "Choose a level" — the chosen level is carried into the application link and switches the
+ * Courses section to that level (shared through ProgramLevelProvider).
+ */
+export function LevelPicker({ programSlug, programName, levels, curricula, variant }: Props) {
+  const [level, setLevel] = useProgramLevel();
   const name = useId();
   const card = variant === "card";
   const applyHref = `${APP_LINKS.apply}?program=${programSlug}&level=${level}`;
@@ -56,7 +65,7 @@ export function LevelPicker({ programSlug, programName, levels, variant }: Props
                 />
                 <span className={clsx("flex-1", !card && "flex items-center justify-between gap-3")}>
                   <span className="block font-bold">{card ? LEVELS[id].label : LEVELS[id].short}</span>
-                  <span className={clsx("block text-muted", card ? "text-[13.5px]" : "text-[14px]")}>{detail(id, !card)}</span>
+                  <span className={clsx("block text-muted", card ? "text-[13.5px]" : "text-[14px]")}>{detail(id, !card, curricula?.[id])}</span>
                 </span>
               </label>
             );

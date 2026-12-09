@@ -4,9 +4,11 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import clsx from "clsx";
 import { curriculumCourses, sumCredits, type Curriculum } from "@/content/curricula";
 
+const ORDINALS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"];
+
 /**
  * A full programme curriculum: totals, then one tab per year with that year's theme and a table
- * per semester (code, title, credits). Tabs follow the WAI-ARIA tabs pattern (arrow keys, Home/End).
+ * per semester (code, title with any description, credits). Tabs follow the WAI-ARIA tabs pattern (arrow keys, Home/End).
  */
 export function CurriculumByYear({ curriculum }: { curriculum: Curriculum }) {
   const [active, setActive] = useState(0);
@@ -14,6 +16,8 @@ export function CurriculumByYear({ curriculum }: { curriculum: Curriculum }) {
   const all = curriculumCourses(curriculum);
   const id = `curriculum-${curriculum.code.toLowerCase()}`;
   const year = curriculum.years[active];
+  // A Year 2 course that is not first in its series makes the clearest code example.
+  const example = all.find((c) => c.year === 2 && !c.code.endsWith("1"));
 
   const select = (i: number) => {
     setActive(i);
@@ -98,7 +102,12 @@ export function CurriculumByYear({ curriculum }: { curriculum: Curriculum }) {
                     <th scope="row" className="w-[84px] whitespace-nowrap py-3 pr-3 font-display font-extrabold text-orange-text">
                       {course.code}
                     </th>
-                    <td className="py-3 pr-3 font-bold">{course.title}</td>
+                    <td className="py-3 pr-3">
+                      <span className="font-bold">{course.title}</span>
+                      {course.description && (
+                        <span className="mt-1 block text-[14px] leading-snug text-muted">{course.description}</span>
+                      )}
+                    </td>
                     <td className="whitespace-nowrap py-3 text-right text-muted">{course.credits} cr</td>
                   </tr>
                 ))}
@@ -116,7 +125,14 @@ export function CurriculumByYear({ curriculum }: { curriculum: Curriculum }) {
 
       <p className="mt-6 text-[15px] text-muted">
         <b className="text-ink">Reading a course code:</b> the first digit is the year, the second the semester, and the
-        third the course&rsquo;s place in its series. CHP&nbsp;213 is Year 2, Semester 1, the third CHP course.
+        third the course&rsquo;s place in its series.
+        {example && (
+          <>
+            {" "}
+            {example.code.replace(" ", "\u00a0")} is Year {example.year}, Semester {example.semester}, the{" "}
+            {ORDINALS[Number(example.code.slice(-1))]} {example.code.split(" ")[0]} course.
+          </>
+        )}
       </p>
     </div>
   );

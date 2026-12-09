@@ -23,8 +23,8 @@ import { AnchorTabs } from "@/components/ui/AnchorTabs";
 import { CheckList } from "@/components/ui/CheckList";
 import { Tbc } from "@/components/ui/Tbc";
 import { LevelPicker } from "@/components/programs/LevelPicker";
-import { CourseList } from "@/components/programs/CourseList";
-import { CurriculumByYear } from "@/components/programs/CurriculumByYear";
+import { ProgramCourses } from "@/components/programs/ProgramCourses";
+import { ProgramLevelProvider } from "@/components/programs/ProgramLevel";
 import { LocalPrice } from "@/components/programs/LocalPrice";
 
 export function generateStaticParams() {
@@ -60,7 +60,6 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
   const faculty = program.faculty.map(findFaculty).filter((f) => f !== undefined);
   const first = LEVELS[program.levels[0]].short;
   const last = LEVELS[program.levels[program.levels.length - 1]].short;
-  const curricula = program.levels.map((l) => program.curricula?.[l]).filter((c) => c !== undefined);
 
   const tabs = [
     { label: "Overview", href: "#overview" },
@@ -73,7 +72,7 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
   ];
 
   return (
-    <>
+    <ProgramLevelProvider levels={program.levels}>
       <section className="relative overflow-hidden bg-charcoal text-white">
         <div
           aria-hidden
@@ -119,7 +118,10 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
             </ul>
           </div>
           <div className="hidden lg:block lg:w-[400px] lg:flex-none">
-            <LevelPicker programSlug={program.slug} programName={program.name} levels={program.levels} variant="card" />
+            <LevelPicker programSlug={program.slug} programName={program.name} levels={program.levels}
+              curricula={program.curricula}
+              variant="card"
+            />
           </div>
         </div>
       </section>
@@ -128,7 +130,10 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
       <div className="lg:hidden">
         <Photo asset={program.photo} alt="" sizes="100vw" className="h-[200px]" />
         <div className="px-page py-6">
-          <LevelPicker programSlug={program.slug} programName={program.name} levels={program.levels} variant="plain" />
+          <LevelPicker programSlug={program.slug} programName={program.name} levels={program.levels}
+              curricula={program.curricula}
+              variant="plain"
+            />
         </div>
       </div>
 
@@ -150,29 +155,12 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
 
           <section id="courses" className="mt-12 scroll-mt-36">
             <h2 className="font-display text-[26px] font-extrabold tracking-[-0.02em]">Courses you’ll take</h2>
-            {curricula.length > 0 ? (
-              <>
-                {curricula.map((cur) => (
-                  <CurriculumByYear key={cur.code} curriculum={cur} />
-                ))}
-                {program.levels.some((l) => !program.curricula?.[l]) && (
-                  <p className="mt-4 text-[15px] text-muted">
-                    <Tbc>
-                      Course lists for the {program.levels.filter((l) => !program.curricula?.[l]).map((l) => LEVELS[l].short).join(", ")}{" "}
-                      levels will be published here.
-                    </Tbc>{" "}
-                    Ask Admissions for the current curriculum.
-                  </p>
-                )}
-              </>
-            ) : program.courses ? (
-              <CourseList courses={program.courses} />
-            ) : (
-              <p className="mt-4 text-muted">
-                <Tbc>The course list for {program.name} will be published here.</Tbc> Ask Admissions for the current
-                curriculum.
-              </p>
-            )}
+            <ProgramCourses
+              name={program.name}
+              levels={program.levels}
+              curricula={program.curricula}
+              courses={program.courses}
+            />
           </section>
 
           <section id="how-you-learn" className="mt-12 scroll-mt-36">
@@ -263,7 +251,7 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
           </div>
         </aside>
       </div>
-    </>
+    </ProgramLevelProvider>
   );
 }
 
