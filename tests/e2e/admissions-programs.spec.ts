@@ -92,6 +92,23 @@ test.describe("program detail (S13 / SM3)", () => {
     );
   });
 
+  test("Chaplaincy shows the BCPC curriculum by year and semester", async ({ page }) => {
+    await page.goto("/programs/chaplaincy");
+    const courses = page.locator("#courses");
+    await expect(courses.getByText("Bachelor of Chaplaincy and Pastoral Care")).toBeVisible();
+    await expect(courses.getByRole("tab", { name: "Year 1" })).toHaveAttribute("aria-selected", "true");
+    await expect(courses.getByRole("row", { name: /CHP 111 Introduction to Chaplaincy/ })).toBeVisible();
+    await expect(courses.getByRole("table")).toHaveCount(2);
+
+    await courses.getByRole("tab", { name: "Year 1" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(courses.getByRole("tab", { name: "Year 2" })).toBeFocused();
+    await expect(courses.getByText("Core pastoral practice")).toBeVisible();
+    await expect(courses.getByRole("row", { name: /CRT 221 Crisis Intervention and Trauma-Informed Care/ })).toBeVisible();
+    await expect(courses.getByText("Semester total · 5 courses")).toHaveCount(2);
+    await expect(courses.getByText(/Certificate, Diploma, Master’s levels will be published/)).toBeVisible();
+  });
+
   test("phones show four courses until expanded (SM3)", async ({ page }) => {
     test.skip(!isMobile(page), "mobile only");
     await page.goto("/programs/theology");

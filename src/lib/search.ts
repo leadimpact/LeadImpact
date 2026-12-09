@@ -1,10 +1,12 @@
 import { FOOTER_COLUMNS, MAIN_NAV, MOBILE_MENU_GROUPS, type NavLink } from "@/content/navigation";
+import { PROGRAMS } from "@/content/programs";
+import { curriculumCourses } from "@/content/curricula";
 
 export interface SearchEntry extends NavLink {
   section: string;
 }
 
-/** Site-wide link index built from the navigation content. Grows as pages add content. */
+/** Site-wide link index: pages from the navigation content, then published curriculum courses. */
 export function buildSearchIndex(): SearchEntry[] {
   const entries: SearchEntry[] = [];
   const add = (section: string, links: NavLink[]) =>
@@ -20,7 +22,22 @@ export function buildSearchIndex(): SearchEntry[] {
 
   // One entry per destination, keeping the first (most descriptive) one.
   const seen = new Set<string>();
-  return entries.filter((e) => (seen.has(e.href) ? false : (seen.add(e.href), true)));
+  const pages = entries.filter((e) => (seen.has(e.href) ? false : (seen.add(e.href), true)));
+  return [...pages, ...courseEntries()];
+}
+
+/** One entry per published curriculum course, e.g. "CHP 111 · Introduction to Chaplaincy". */
+function courseEntries(): SearchEntry[] {
+  return PROGRAMS.flatMap((p) =>
+    Object.values(p.curricula ?? {}).flatMap((cur) =>
+      curriculumCourses(cur).map((c) => ({
+        label: `${c.code} · ${c.title}`,
+        href: `/programs/${p.slug}#courses`,
+        description: `${cur.award} · Year ${c.year}, semester ${c.semester}`,
+        section: "Courses",
+      })),
+    ),
+  );
 }
 
 export function searchSite(query: string, index: SearchEntry[] = buildSearchIndex()): SearchEntry[] {

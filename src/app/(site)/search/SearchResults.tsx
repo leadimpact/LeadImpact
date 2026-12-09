@@ -50,7 +50,7 @@ export function SearchResults() {
 
       <ul className="mt-4">
         {results.map((r) => (
-          <li key={r.href}>
+          <li key={`${r.href}|${r.label}`}>
             <Link href={r.href} className="group flex items-center gap-4 border-b border-line py-4">
               <span className="flex-1">
                 <span className="block font-display text-[18px] font-bold group-hover:text-orange-text">{r.label}</span>

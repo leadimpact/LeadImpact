@@ -24,6 +24,7 @@ import { CheckList } from "@/components/ui/CheckList";
 import { Tbc } from "@/components/ui/Tbc";
 import { LevelPicker } from "@/components/programs/LevelPicker";
 import { CourseList } from "@/components/programs/CourseList";
+import { CurriculumByYear } from "@/components/programs/CurriculumByYear";
 import { LocalPrice } from "@/components/programs/LocalPrice";
 
 export function generateStaticParams() {
@@ -59,6 +60,7 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
   const faculty = program.faculty.map(findFaculty).filter((f) => f !== undefined);
   const first = LEVELS[program.levels[0]].short;
   const last = LEVELS[program.levels[program.levels.length - 1]].short;
+  const curricula = program.levels.map((l) => program.curricula?.[l]).filter((c) => c !== undefined);
 
   const tabs = [
     { label: "Overview", href: "#overview" },
@@ -148,7 +150,22 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
 
           <section id="courses" className="mt-12 scroll-mt-36">
             <h2 className="font-display text-[26px] font-extrabold tracking-[-0.02em]">Courses you’ll take</h2>
-            {program.courses ? (
+            {curricula.length > 0 ? (
+              <>
+                {curricula.map((cur) => (
+                  <CurriculumByYear key={cur.code} curriculum={cur} />
+                ))}
+                {program.levels.some((l) => !program.curricula?.[l]) && (
+                  <p className="mt-4 text-[15px] text-muted">
+                    <Tbc>
+                      Course lists for the {program.levels.filter((l) => !program.curricula?.[l]).map((l) => LEVELS[l].short).join(", ")}{" "}
+                      levels will be published here.
+                    </Tbc>{" "}
+                    Ask Admissions for the current curriculum.
+                  </p>
+                )}
+              </>
+            ) : program.courses ? (
               <CourseList courses={program.courses} />
             ) : (
               <p className="mt-4 text-muted">

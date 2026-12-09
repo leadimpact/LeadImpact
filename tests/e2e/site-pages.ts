@@ -11,6 +11,7 @@ export const SITE_PAGES = [
   "/admissions/tuition",
   "/programs",
   "/programs/theology",
+  "/programs/chaplaincy",
   "/programs/christian-education",
   "/academics/academic-affairs",
   "/academics/faculty",

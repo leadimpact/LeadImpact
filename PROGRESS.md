@@ -17,6 +17,12 @@ Designs: `../design`, `../design 2`, `../design 3`, `../design 4`.
 | 7 | LIU Learn (L01–L16) | ⏸ **On hold** (addendum v5 §2: custom build vs Moodle). Only the `/learn-online` marketing page and `openLearn()` links |
 | 8 | Accessibility, performance, responsive passes | ⬜ (axe and Apply-visibility checks already run on every website page) |
 
+## Back end
+
+FastAPI back end started in `../app/` (spec: `../spec/curriculum-and-academic-models.md`): models for
+catalogue, courses + content, students, registration, results, admissions and fees; BCPC seeded; public
+catalogue endpoints. The website still reads `src/content/` until the API is deployed.
+
 ## Cross-cutting decisions
 
 - **Domain:** `leadimpactuniversity.education`. No domain is hard-coded: `src/config/domains.ts` reads

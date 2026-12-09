@@ -1,5 +1,6 @@
 import type { CollegeSlug } from "./colleges";
 import { oldPhoto, photo, type MediaAsset } from "./media";
+import { BCPC, type Curriculum } from "./curricula";
 
 export type LevelId = "certificate" | "diploma" | "associate" | "bachelor" | "master" | "doctorate";
 
@@ -55,6 +56,8 @@ export interface Program {
   levels: LevelId[];
   /** Curriculum, where published. Others show "course list to be published". */
   courses?: { title: string; credits: number }[];
+  /** Full curriculum by year and semester, per level, from LIU's curriculum documents (src/content/curricula.ts). */
+  curricula?: Partial<Record<LevelId, Curriculum>>;
   /** Faculty slugs (src/content/faculty.ts). */
   faculty: string[];
   /** Sample career paths — to be confirmed by LIU. */
@@ -163,6 +166,7 @@ export const PROGRAMS: Program[] = [
       "Participants explore pastoral presence, crisis response, interfaith sensitivity, ethical boundaries and grief counseling, using real-world case studies, role-play and weekly reflective practice. Graduates can respond to trauma, grief and moral injury with compassion and wisdom, and practise self-care and spiritual resilience as caregivers.",
     ],
     levels: STANDARD_LEVELS,
+    curricula: { bachelor: BCPC },
     faculty: ["paul-manner", "sylvanus-jackson"],
     careers: ["Hospital chaplain", "Prison chaplain", "School or campus chaplain", "Military or police chaplain"],
     photo: photo("tanzania", 6),
