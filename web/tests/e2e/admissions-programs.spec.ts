@@ -109,6 +109,20 @@ test.describe("program detail (S13 / SM3)", () => {
     await expect(courses.getByText(/Certificate, Diploma, Master’s levels will be published/)).toBeVisible();
   });
 
+  test("Christian Leadership shows the BCL curriculum with course descriptions", async ({ page }) => {
+    await page.goto("/programs/christian-leadership");
+    const courses = page.locator("#courses");
+    await expect(courses.getByText("Bachelor of Christian Leadership")).toBeVisible();
+    await expect(courses.getByText("39", { exact: true })).toBeVisible();
+    await expect(courses.getByRole("row", { name: /CHL 111 Introduction to Christian Leadership The meaning/ })).toBeVisible();
+    await expect(courses.getByText(/CHL\u00a0216 is Year 2, Semester 1, the sixth CHL course/)).toBeVisible();
+
+    await courses.getByRole("tab", { name: "Year 4" }).click();
+    await expect(courses.getByText("Leadership Mastery, Legacy and Generational Influence")).toBeVisible();
+    await expect(courses.getByRole("row", { name: /RES 422 Final Research Project.* 6 cr/ })).toBeVisible();
+    await expect(courses.getByText("Semester total · 4 courses")).toBeVisible();
+  });
+
   test("phones show four courses until expanded (SM3)", async ({ page }) => {
     test.skip(!isMobile(page), "mobile only");
     await page.goto("/programs/theology");

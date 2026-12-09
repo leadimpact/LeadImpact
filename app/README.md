@@ -47,10 +47,13 @@ Money is integer minor units plus an ISO currency. Invoice status is derived, ne
 ## Seed data
 
 Only LIU's own data: the 7 colleges, 12 majors and their levels (50 programmes), the full **BCPC**
-curriculum (40 courses, 120 credits, with old codes), the grading scale and the default fees
-(USD 200 per course, USD 500 per complete group of 3). Other programmes have no courses until LIU sends
-their curricula. Course content fields (description, outcomes, units, assessments, reading list) are
-empty and marked `awaiting_content`.
+curriculum (40 courses) and **BCL** curriculum (39 courses, with a catalogue description each), both
+120 credits with old codes, the grading scale and the default fees (USD 200 per course, USD 500 per
+complete group of 3). BCPC and BCL share five Year 1 courses (BIB 111, SFM 111, COM 111, PSY 111,
+BIB 122): one course row, placed in both programmes, so 74 courses and 79 placements. Other programmes
+have no courses until LIU sends their curricula. Course content beyond the description (outcomes,
+units, assessments, reading list) is entered by staff and marked `awaiting_content` until then; re-seeding
+never overwrites a description staff have written.
 
 ## Public endpoints
 
