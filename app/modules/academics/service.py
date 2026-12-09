@@ -82,7 +82,7 @@ def course_detail(c: Course) -> CourseDetail:
             year=pl.year,
             semester=pl.semester,
         )
-        for pl in c.placements
+        for pl in sorted(c.placements, key=lambda pl: pl.programme.slug)
         if pl.programme.is_active
     ]
     return CourseDetail.model_validate(

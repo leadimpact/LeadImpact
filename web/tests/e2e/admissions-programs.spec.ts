@@ -106,7 +106,33 @@ test.describe("program detail (S13 / SM3)", () => {
     await expect(courses.getByText("Core pastoral practice")).toBeVisible();
     await expect(courses.getByRole("row", { name: /CRT 221 Crisis Intervention and Trauma-Informed Care/ })).toBeVisible();
     await expect(courses.getByText("Semester total · 5 courses")).toHaveCount(2);
-    await expect(courses.getByText(/Certificate, Diploma, Master’s levels will be published/)).toBeVisible();
+
+    // Choosing a level in the picker switches the Courses section; the Certificate list is not published yet.
+    const picker = page.getByRole("group", { name: "Choose a level" }).filter({ visible: true });
+    await picker.getByText("Certificate", { exact: false }).first().click();
+    await expect(courses.getByRole("button", { name: "Certificate" })).toHaveAttribute("aria-pressed", "true");
+    await expect(courses.getByText("The Certificate course list for Chaplaincy will be published here.")).toBeVisible();
+    await expect(courses.getByRole("table")).toHaveCount(0);
+
+    await courses.getByRole("button", { name: "Bachelor’s" }).click();
+    await expect(picker.getByRole("radio", { checked: true })).toHaveValue("bachelor");
+    await expect(courses.getByRole("table")).toHaveCount(2);
+  });
+
+  test("Christian Leadership shows the BCL curriculum with course descriptions", async ({ page }) => {
+    await page.goto("/programs/christian-leadership");
+    const courses = page.locator("#courses");
+    await expect(courses.getByText("Bachelor of Christian Leadership")).toBeVisible();
+    await expect(courses.getByText("39", { exact: true })).toBeVisible();
+    const picker = page.getByRole("group", { name: "Choose a level" }).filter({ visible: true });
+    await expect(picker.getByText(/^39 courses/)).toBeVisible();
+    await expect(courses.getByRole("row", { name: /CHL 111 Introduction to Christian Leadership The meaning/ })).toBeVisible();
+    await expect(courses.getByText(/CHL\u00a0216 is Year 2, Semester 1, the sixth CHL course/)).toBeVisible();
+
+    await courses.getByRole("tab", { name: "Year 4" }).click();
+    await expect(courses.getByText("Leadership Mastery, Legacy and Generational Influence")).toBeVisible();
+    await expect(courses.getByRole("row", { name: /RES 422 Final Research Project.* 6 cr/ })).toBeVisible();
+    await expect(courses.getByText("Semester total · 4 courses")).toBeVisible();
   });
 
   test("phones show four courses until expanded (SM3)", async ({ page }) => {

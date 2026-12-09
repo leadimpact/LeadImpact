@@ -1,4 +1,4 @@
-"""Load reference data: colleges, majors, programmes, the BCPC curriculum, the grading scale and fees.
+"""Load reference data: colleges, majors, programmes, the BCPC and BCL curricula, the grading scale and fees.
 
 Safe to re-run: rows are matched on their natural keys and updated in place.
 
@@ -124,7 +124,11 @@ async def _seed_curriculum(
                 check_placement(sc.code, y.year, semester)
                 course = courses.get(sc.code) or Course(code=sc.code)
                 # Only catalogue fields: content entered later by staff is never overwritten.
-                course.title, course.credits, course.old_code = sc.title, sc.credits, sc.old_code
+                course.title, course.credits = sc.title, sc.credits
+                if sc.old_code is not None:
+                    course.old_code = sc.old_code
+                if course.description is None:
+                    course.description = sc.description
                 session.add(course)
                 await session.flush()
                 courses[sc.code] = course

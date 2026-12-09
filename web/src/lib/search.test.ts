@@ -19,7 +19,11 @@ describe("site search", () => {
     expect(searchSite("trauma-informed").map((r) => r.label)).toEqual([
       "CRT 221 · Crisis Intervention and Trauma-Informed Care",
     ]);
-    expect(buildSearchIndex().filter((e) => e.section === "Courses")).toHaveLength(40);
+    expect(searchSite("BIB 111").map((r) => r.href)).toEqual([
+      "/programs/chaplaincy#courses",
+      "/programs/christian-leadership#courses",
+    ]);
+    expect(buildSearchIndex().filter((e) => e.section === "Courses")).toHaveLength(40 + 39);
   });
 
   it("finds the application and tuition pages", () => {

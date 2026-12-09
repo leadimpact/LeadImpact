@@ -1,6 +1,6 @@
 import type { CollegeSlug } from "./colleges";
 import { oldPhoto, photo, type MediaAsset } from "./media";
-import { BCPC, type Curriculum } from "./curricula";
+import { BCL, BCPC, type Curriculum } from "./curricula";
 
 export type LevelId = "certificate" | "diploma" | "associate" | "bachelor" | "master" | "doctorate";
 
@@ -216,6 +216,7 @@ export const PROGRAMS: Program[] = [
       "Christian leadership concerns itself with human development, welfare and the advancement of the Kingdom of God, drawing lessons from the ethics and moral conduct of Israel for the successful administration of the present-day church.",
     ],
     levels: STANDARD_LEVELS,
+    curricula: { bachelor: BCL },
     faculty: ["cletus-bassey", "kathy-archibong"],
     careers: ["Church administrator", "Ministry or NGO leader", "Team leader in the workplace", "Community leader"],
     photo: photo("wobicon", 9),

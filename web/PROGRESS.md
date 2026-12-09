@@ -20,7 +20,7 @@ Designs: `../design`, `../design 2`, `../design 3`, `../design 4`.
 ## Back end
 
 FastAPI back end started in `../app/` (spec: `../spec/curriculum-and-academic-models.md`): models for
-catalogue, courses + content, students, registration, results, admissions and fees; BCPC seeded; public
+catalogue, courses + content, students, registration, results, admissions and fees; BCPC and BCL seeded; public
 catalogue endpoints. The website still reads `src/content/` until the API is deployed.
 
 ## Cross-cutting decisions
